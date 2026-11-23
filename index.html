@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VECTOR HACKER PRO</title>
+<style>
+body {
+ background:#000;
+ color:#00ff41;
+ font-family:monospace;
+ padding:20px;
+}
+h1 {
+ text-align:center;
+ text-shadow:0 0 15px #00ff41;
+}
+#terminal {
+ line-height:2;
+ overflow-wrap:anywhere;
+}
+button {
+ background:#001b08;
+ color:#00ff41;
+ border:1px solid #00ff41;
+ padding:15px;
+ width:100%;
+ font-size:17px;
+}
+</style>
+</head>
+<body>
+<h1>♛ VECTOR ♛</h1>
+<p align="center">HACKER PRO TERMINAL</p>
+<p align="center">VIRTUAL SIMULATION</p>
+<hr>
+<div id="terminal"></div>
+<br>
+<div id="progress">0%</div>
+<button onclick="start()">START SIMULATION</button>
+<script>
+const messages = [
+"Initializing VECTOR...",
+"Loading virtual terminal...",
+"Generating demo data...",
+"Scanning simulated network...",
+"Analyzing virtual firewall...",
+"Generating encrypted codes...",
+"ACCESS GRANTED [SIMULATED]",
+"SIMULATION COMPLETE"
+];
+function start(){
+ let t=document.getElementById("terminal");
+ let p=document.getElementById("progress");
+ t.innerHTML="";
+ let i=0;
+ let timer=setInterval(()=>{
+ if(i<messages.length){
+ t.innerHTML+="> "+messages[i]+"<br>";
+ i++;
+ p.textContent=Math.round(i/messages.length*100)+"%";
+ }else{
+ clearInterval(timer);
+ }
+ },700);
+}
+</script>
+</body>
+</html>
