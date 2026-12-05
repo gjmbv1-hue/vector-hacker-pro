@@ -1,46 +1,115 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
 <title>VECTOR HACKER PRO</title>
 <style>
-body {
- background:#000;
- color:#00ff41;
- font-family:monospace;
- padding:20px;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#000;color:#00ff41;
+ font-family:monospace;overflow-x:hidden;
 }
-h1 {
- text-align:center;
+canvas{
+ position:fixed;inset:0;z-index:0;opacity:.35;
+}
+main{
+ position:relative;z-index:1;
+ width:92%;max-width:650px;margin:40px auto;
+ padding:22px;border:1px solid #00ff41;
+ background:rgba(0,10,3,.9);
+ box-shadow:0 0 25px #003b13;
+}
+h1{
+ text-align:center;font-size:32px;
  text-shadow:0 0 15px #00ff41;
 }
-#terminal {
- line-height:2;
- overflow-wrap:anywhere;
+.subtitle{text-align:center;letter-spacing:3px}
+.status{
+ border:1px solid #00ff41;padding:12px;
+ margin:20px 0;text-align:center;line-height:2;
 }
-button {
- background:#001b08;
- color:#00ff41;
- border:1px solid #00ff41;
- padding:15px;
- width:100%;
- font-size:17px;
+#terminal{
+ min-height:190px;line-height:2;
+ overflow-wrap:anywhere;font-size:13px;
 }
+.progress-bg{
+ height:12px;border:1px solid #00ff41;margin:15px 0;
+}
+#bar{
+ height:100%;width:0%;background:#00ff41;
+ box-shadow:0 0 12px #00ff41;
+ transition:width .3s;
+}
+button{
+ width:100%;padding:15px;margin-top:12px;
+ background:#001b08;color:#00ff41;
+ border:1px solid #00ff41;font-size:17px;
+ font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.5}
+button:active{background:#00ff41;color:#000}
+footer{text-align:center;margin-top:25px;font-size:11px}
 </style>
 </head>
 <body>
+<canvas id="matrix"></canvas>
+<main>
 <h1>♛ VECTOR ♛</h1>
-<p align="center">HACKER PRO TERMINAL</p>
-<p align="center">VIRTUAL SIMULATION</p>
+<p class="subtitle">HACKER PRO TERMINAL</p>
+<p class="subtitle">VIRTUAL SIMULATION</p>
+<div class="status">
+SYSTEM STATUS: <span id="state">ONLINE</span><br>
+SECURITY MODE: DEMO<br>
+NETWORK: NOT CONNECTED
+</div>
 <hr>
-<div id="terminal"></div>
-<br>
-<div id="progress">0%</div>
-<button onclick="start()">START SIMULATION</button>
+<h3>> TERMINAL OUTPUT</h3>
+<div id="terminal">
+> VECTOR SYSTEM READY...<br>
+> WAITING FOR COMMAND...
+</div>
+<div class="progress-bg"><div id="bar"></div></div>
+<p id="progress">SIMULATION: 0%</p>
+<button id="start" onclick="start()">START SIMULATION</button>
+<button onclick="reset()">RESET TERMINAL</button>
+<footer>
+VECTOR PROJECT | SAFE VISUAL DEMO
+<br><br>♛ POWERED BY VECTOR ♛
+</footer>
+</main>
 <script>
-const messages = [
-"Initializing VECTOR...",
+// MATRIX BACKGROUND
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+let drops=[];
+function resize(){
+ canvas.width=innerWidth;
+ canvas.height=innerHeight;
+ drops=Array(Math.ceil(canvas.width/16)).fill(1);
+}
+resize();
+window.addEventListener("resize",resize);
+function draw(){
+ ctx.fillStyle="rgba(0,0,0,.08)";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle="#00ff41";
+ ctx.font="15px monospace";
+ drops.forEach((y,i)=>{
+  const char=String.fromCharCode(0x30A0+Math.random()*96);
+  ctx.fillText(char,i*16,y*16);
+  if(y*16>canvas.height&&Math.random()>.975)drops[i]=0;
+  drops[i]++;
+ });
+ requestAnimationFrame(draw);
+}
+draw();
+
+// SAFE VISUAL SIMULATION
+const messages=[
+"Initializing VECTOR core...",
 "Loading virtual terminal...",
 "Generating demo data...",
 "Scanning simulated network...",
@@ -49,21 +118,47 @@ const messages = [
 "ACCESS GRANTED [SIMULATED]",
 "SIMULATION COMPLETE"
 ];
+let timer=null;
 function start(){
- let t=document.getElementById("terminal");
- let p=document.getElementById("progress");
- t.innerHTML="";
+ if(timer)return;
  let i=0;
- let timer=setInterval(()=>{
- if(i<messages.length){
- t.innerHTML+="> "+messages[i]+"<br>";
- i++;
- p.textContent=Math.round(i/messages.length*100)+"%";
- }else{
- clearInterval(timer);
- }
- },700);
+ const terminal=document.getElementById("terminal");
+ const bar=document.getElementById("bar");
+ const progress=document.getElementById("progress");
+ const state=document.getElementById("state");
+ const btn=document.getElementById("start");
+ terminal.innerHTML="";
+ state.textContent="SIMULATING";
+ btn.disabled=true;
+ timer=setInterval(()=>{
+  if(i<messages.length){
+   const line=document.createElement("div");
+   line.textContent="> "+messages[i];
+   terminal.appendChild(line);
+   i++;
+   let value=Math.round(i/messages.length*100);
+   bar.style.width=value+"%";
+   progress.textContent="SIMULATION: "+value+"%";
+  }else{
+   clearInterval(timer);
+   timer=null;
+   state.textContent="ONLINE";
+   btn.disabled=false;
+  }
+ },850);
+}
+function reset(){
+ if(timer){clearInterval(timer);timer=null}
+ document.getElementById("terminal").innerHTML=
+ "> VECTOR SYSTEM READY...<br>> WAITING FOR COMMAND...";
+ document.getElementById("bar").style.width="0%";
+ document.getElementById("progress").textContent="SIMULATION: 0%";
+ document.getElementById("state").textContent="ONLINE";
+ document.getElementById("start").disabled=false;
 }
 </script>
 </body>
 </html>
+
+0
+
